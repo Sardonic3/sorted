@@ -1,0 +1,477 @@
+Sorted! TSX Source Code
+import { useState } from "react";
+const C = {
+bg: "#0B0B11",
+surface: "#13131C",
+card: "#181824",
+border: "#252535",
+accent: "#6B52AE",
+accentDim: "#8B72CE",
+accentSoft: "#211A3A",
+green: "#1FAD6B",
+text: "#EEEEF8",
+textSub: "#B0B0CC",
+muted: "#6A6A8A",
+tab: "#0F0F17",
+};
+const USERS = [
+{ handle: "solara_99", avatar: "S", color: "#6B52AE" },
+{ handle: "milo.wav", avatar: "M", color: "#2D7DD2" },
+{ handle: "zephyr.talk", avatar: "Z", color: "#C47A2A" },
+{ handle: "kyra.lives", avatar: "K", color: "#1FAD6B" },
+{ handle: "nova_x", avatar: "N", color: "#C0404A" },
+];
+const ME = { handle: "you", avatar: "Y", color: "#6B52AE" };
+const INITIAL_POSTS = [
+{ id: 1, user: USERS[2], time: "3m ago", topic: "What's something you've never told anyone?", { id: 2, user: USERS[0], time: "11m ago", topic: "Do late nights make you more creative or just tired?", body:
+{ id: 3, user: USERS[1], time: "28m ago", topic: "Unpopular opinion: mornings are underrated", { id: 4, user: USERS[3], time: "1h ago", topic: "Is it weird to eat lunch alone every day at work?", { id: 5, user: USERS[4], time: "2h ago", topic: "What song do you have on repeat right now?", body: "
+body:
+body: "
+body: "
+];
+const CLUBS = [
+{ name: "Night Owls", icon: "■", color: "#6B52AE", members: 4210, desc: "For people who think best after mid
+{ name: "Music Heads", icon: "■", color: "#2D7DD2", members: 8740, desc: "Drop songs, talk sounds, share obse
+{ name: "Deep Thoughts", icon: "■", color: "#1FAD6B", members: 2930, desc: "Philosophy, questions and rabbit ho
+{ name: "Solo Travelers",icon: "■", color: "#C47A2A", members: 1640, desc: "Wandering alone, together." },
+];
+const TRENDING = [
+{ tag: "NightOwls", count: 1240 },
+{ tag: "DeepThoughts", count: 890 },
+{ tag: "MusicHeads", count: 3200 },
+{ tag: "SoloLunch", count: 420 },
+{ tag: "LateNightClub", count: 670 },
+];
+const MESSAGES = [
+{ id: 1, user: USERS[2], preview: "You should join the Night Owls club!", time: "2m ago", { id: 2, user: USERS[1], preview: "That song rec was ■■", { id: 3, user: USERS[3], preview: "Thanks for the call request!", { id: 4, user: USERS[4], preview: "Same honestly ■", unread: 2 },
+time: "18m ago", unread: 1 },
+time: "1h ago", unread: 0 },
+time: "3h ago", unread: 0 },
+];
+const NOTIFS = [
+{ id: 1, user: USERS[2], action: "liked your post", { id: 2, user: USERS[1], action: "commented on your post", { id: 3, user: USERS[4], action: "sent a call request", { id: 4, user: USERS[3], action: "started following you", { id: 5, user: USERS[0], action: "bookmarked your post", sub: '"Do late nights make you creative?"', time:
+sub: '"Same energy ■"', sub: "on your latest post", sub: "", sub: '"Mornings are underrated"', time:
+time:
+time:
+time:
+];
+// ■■ Atoms ■■
+function Av({ user, size = 36 }) {
+return (
+{user.avatar}
+</div>
+<div style={{ width: size, height: size, borderRadius: "50%", background: user.color, display: "flex", alignI
+);
+}
+function Btn({ children, onClick, variant = "accent", small }) {
+const base = { border: "none", cursor: "pointer", fontWeight: 800, borderRadius: 20, display: "inline-flex", al
+const styles = {
+accent: { background: C.accent, color: "#fff", padding: small ? "6px 14px" : "8px 20px", fontSize:
+outline: { background: "transparent", color: C.textSub, padding: small ? "6px 14px" : "8px 20px", fontSize:
+ghost: { background: C.accentSoft, color: C.accentDim, padding: small ? "6px 14px" : "8px 20px", fontSize:
+};
+return <button onClick={onClick} style={{ ...base, ...styles[variant] }}>{children}</button>;
+}
+// ■■ Post Card ■■
+function PostCard({ post, onLike, onSave, onCall }) {
+const [open, setOpen] = useState(false);
+const [cmts, setCmts] = useState(post.comments);
+const [draft, setDraft] = useState("");
+const [called, setCalled] = useState(false);
+function addComment() {
+if (!draft.trim()) return;
+setCmts([...cmts, { user: ME, text: draft }]);
+setDraft("");
+}
+return (
+<div style={{ background: C.card, borderRadius: 18, padding: 16, marginBottom: 10, border: `1px solid ${C.bor
+{/* Header */}
+<div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+<Av user={post.user} size={38} />
+<div style={{ flex: 1 }}>
+<div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+<span style={{ color: C.text, fontWeight: 700, fontSize: 14 }}>@{post.user.handle}</span>
+{post.club && (
+<span style={{ background: C.accentSoft, color: C.accentDim, fontSize: 10, fontWeight: 700, padding
+)}
+</div>
+<div style={{ color: C.muted, fontSize: 12 }}>{post.time}</div>
+</div>
+<button onClick={() => onSave(post.id)} style={{ background: "none", border: "none", cursor: "pointer", f
+{post.saved ? "■" : "■"}
+</button>
+</div>
+{/* Body */}
+<div style={{ color: C.accentDim, fontWeight: 700, fontSize: 15, marginBottom: 6, lineHeight: 1.4 }}>{post.
+{post.body && <div style={{ color: C.textSub, fontSize: 13, lineHeight: 1.6, marginBottom: 14 }}>{post.body
+{/* Actions */}
+<div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+<button onClick={() => onLike(post.id)} style={{ display: "flex", alignItems: "center", gap: 5, backgroun
+{post.liked ? "♥" : "■"} {post.likes}
+</button>
+<button onClick={() => setOpen(!open)} style={{ display: "flex", alignItems: "center", gap: 5, background
+■ {cmts.length}
+</button>
+<span style={{ color: C.muted, fontSize: 12, marginLeft: 2 }}>■ {post.views.toLocaleString()}</span>
+{post.callsEnabled && (
+<button onClick={() => { setCalled(true); onCall(post.user.handle); }} style={{ marginLeft: "auto", bac
+{called ? "✓ Sent" : "■ Request Call"}
+</button>
+)}
+</div>
+{/* Comments */}
+{open && (
+<div style={{ marginTop: 14, paddingTop: 14, borderTop: `1px solid ${C.border}` }}>
+{cmts.map((c, i) => (
+<div key={i} style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "flex-start" }}>
+<Av user={c.user} size={26} />
+<div style={{ background: C.surface, borderRadius: "0 12px 12px 12px", padding: "8px 12px", flex: 1
+<div style={{ color: C.accentDim, fontSize: 11, fontWeight: 700, marginBottom: 2 }}>@{c.user.hand
+<div style={{ color: C.textSub, fontSize: 13 }}>{c.text}</div>
+</div>
+</div>
+))}
+<div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+<input value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === "Enter" && ad
+<button onClick={addComment} style={{ background: C.accent, border: "none", color: "#fff", borderRadi
+</div>
+</div>
+)}
+</div>
+);
+}
+// ■■ Compose Modal ■■
+function ComposeModal({ onClose, onPost }) {
+const [topic, setTopic] = useState("");
+const [body, setBody] = useState("");
+const [calls, setCalls] = useState(true);
+const [club, setClub] = useState("");
+function submit() {
+if (!topic.trim()) return;
+onPost({ topic, body, callsEnabled: calls, club: club || null });
+onClose();
+}
+return (
+<div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", backdropFilter: "blur(6px)", zInde
+<div style={{ background: C.card, borderRadius: "24px 24px 0 0", padding: "20px 18px 36px", width: "100%",
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}
+<span style={{ color: C.text, fontWeight: 800, fontSize: 17 }}>New Post</span>
+<button onClick={onClose} style={{ background: C.surface, border: "none", color: C.muted, width: 30, he
+</div>
+<div style={{ display: "flex", gap: 10 }}>
+<Av user={ME} size={36} />
+<div style={{ flex: 1 }}>
+<input value={topic} onChange={e => setTopic(e.target.value)} placeholder="What's your topic or quest
+<textarea value={body} onChange={e => setBody(e.target.value)} placeholder="Add more thoughts… (optio
+</div>
+</div>
+<div style={{ borderTop: `1px solid ${C.border}`, marginTop: 12, paddingTop: 14, display: "flex", gap: 8,
+<button onClick={() => setCalls(!calls)} style={{ background: calls ? C.accentSoft : "transparent", bor
+■ {calls ? "Calls On" : "Calls Off"}
+</button>
+<select value={club} onChange={e => setClub(e.target.value)} style={{ background: C.surface, border: `1
+<option value="">No Club</option>
+{CLUBS.map(cl => <option key={cl.name} value={cl.name}>{cl.name}</option>)}
+</select>
+<button onClick={submit} style={{ marginLeft: "auto", background: topic.trim() ? C.accent : C.border, b
+</div>
+</div>
+</div>
+);
+}
+// ■■ Feed ■■
+function FeedTab({ posts, setPosts, showToast }) {
+const [sub, setSub] = useState("everyone");
+const subs = ["everyone", "following", "clubs"];
+function onLike(id) { setPosts(p => p.map(x => x.id === id ? { ...x, liked: !x.liked, likes: x.liked ? x.likes
+function onSave(id) { setPosts(p => p.map(x => x.id === id ? { ...x, saved: !x.saved } : x)); }
+function onCall(handle) { showToast("Call request sent to @" + handle + " ■"); }
+const visible = sub === "clubs"
+? posts.filter(p => p.club)
+: sub === "following"
+? posts.filter(p => ["milo.wav", "kyra.lives"].includes(p.user.handle))
+: posts;
+return (
+<div style={{ flex: 1, overflowY: "auto", padding: "14px 14px 0" }}>
+<div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
+{subs.map(s => (
+<button key={s} onClick={() => setSub(s)} style={{ flex: 1, padding: "7px 4px", borderRadius: 20, borde
+))}
+</div>
+{visible.length === 0 ? (
+<div style={{ textAlign: "center", color: C.muted, marginTop: 60, fontSize: 14 }}>Nothing here yet ■</div
+) : (
+visible.map(p => <PostCard key={p.id} post={p} onLike={onLike} onSave={onSave} onCall={onCall} />)
+)}
+</div>
+);
+}
+// ■■ Explore ■■
+function ExploreTab({ showToast }) {
+const [search, setSearch] = useState("");
+const [followed, setFollowed] = useState([]);
+function toggle(h) { setFollowed(f => f.includes(h) ? f.filter(x => x !== h) : [...f, h]); }
+return (
+<div style={{ flex: 1, overflowY: "auto", padding: "14px 14px 0" }}>
+<div style={{ position: "relative", marginBottom: 18 }}>
+<span style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", color: C.muted
+<input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search topics, people, clubs
+</div>
+<div style={{ color: C.text, fontWeight: 800, fontSize: 15, marginBottom: 10 }}>■ Trending</div>
+{TRENDING.map((t, i) => (
+<div key={t.tag} style={{ display: "flex", alignItems: "center", gap: 12, background: C.card, borderRadiu
+<span style={{ color: C.muted, fontWeight: 800, fontSize: 13, width: 18 }}>#{i + 1}</span>
+<div style={{ flex: 1 }}>
+<div style={{ color: C.text, fontWeight: 700, fontSize: 14 }}>#{t.tag}</div>
+<div style={{ color: C.muted, fontSize: 12 }}>{t.count.toLocaleString()} posts</div>
+</div>
+<button onClick={() => showToast("Exploring #" + t.tag)} style={{ background: C.accentSoft, border: `1p
+</div>
+))}
+<div style={{ color: C.text, fontWeight: 800, fontSize: 15, margin: "18px 0 10px" }}>People to Follow</div>
+{USERS.slice(1, 4).map(u => (
+<div key={u.handle} style={{ display: "flex", alignItems: "center", gap: 12, background: C.card, borderRa
+<Av user={u} size={44} />
+<div style={{ flex: 1 }}>
+<div style={{ color: C.text, fontWeight: 700, fontSize: 14 }}>@{u.handle}</div>
+<div style={{ color: C.muted, fontSize: 12 }}>Active member</div>
+</div>
+<button onClick={() => toggle(u.handle)} style={{ background: followed.includes(u.handle) ? C.accentSof
+{followed.includes(u.handle) ? "✓ Following" : "Follow"}
+</button>
+</div>
+))}
+</div>
+);
+}
+// ■■ Clubs ■■
+function ClubsTab({ showToast }) {
+const [joined, setJoined] = useState(["Night Owls"]);
+function toggle(n) { setJoined(j => j.includes(n) ? j.filter(x => x !== n) : [...j, n]); }
+return (
+<div style={{ flex: 1, overflowY: "auto", padding: "14px 14px 0" }}>
+<div style={{ color: C.text, fontWeight: 800, fontSize: 20, marginBottom: 4 }}>Clubs</div>
+<div style={{ color: C.muted, fontSize: 13, marginBottom: 16 }}>Communities built around shared thoughts.</
+{CLUBS.map(cl => (
+<div key={cl.name} style={{ background: C.card, borderRadius: 18, padding: 18, marginBottom: 10, border:
+<div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+<div style={{ width: 48, height: 48, borderRadius: 14, background: cl.color + "22", display: "flex",
+<div style={{ flex: 1 }}>
+<div style={{ color: C.text, fontWeight: 800, fontSize: 16 }}>{cl.name}</div>
+<div style={{ color: C.muted, fontSize: 12 }}>{cl.members.toLocaleString()} members</div>
+</div>
+<button onClick={() => toggle(cl.name)} style={{ background: joined.includes(cl.name) ? C.accentSoft
+{joined.includes(cl.name) ? "✓ Joined" : "Join"}
+</button>
+</div>
+<div style={{ color: C.textSub, fontSize: 13 }}>{cl.desc}</div>
+</div>
+))}
+</div>
+);
+}
+// ■■ Messages ■■
+function MessagesTab() {
+const [sel, setSel] = useState(null);
+const [thread, setThread] = useState([
+{ from: "them", text: "You should join the Night Owls club!" },
+{ from: "me", text: "I've been thinking about it!" },
+]);
+const [input, setInput] = useState("");
+function send() {
+if (!input.trim()) return;
+setThread(t => [...t, { from: "me", text: input }]);
+setInput("");
+}
+if (sel) {
+return (
+<div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+<div style={{ padding: "14px 16px", background: C.surface, borderBottom: `1px solid ${C.border}`, display
+<button onClick={() => setSel(null)} style={{ background: "none", border: "none", color: C.accentDim, f
+<Av user={sel.user} size={32} />
+<div>
+<div style={{ color: C.text, fontWeight: 700, fontSize: 14 }}>@{sel.user.handle}</div>
+<div style={{ color: C.green, fontSize: 11, fontWeight: 600 }}>● Online</div>
+</div>
+<button style={{ marginLeft: "auto", background: C.accentSoft, border: `1px solid ${C.accent}`, color:
+</div>
+<div style={{ flex: 1, overflowY: "auto", padding: 16 }}>
+{thread.map((m, i) => (
+<div key={i} style={{ display: "flex", justifyContent: m.from === "me" ? "flex-end" : "flex-start", m
+<div style={{ background: m.from === "me" ? C.accent : C.card, color: "#fff", borderRadius: m.from
+</div>
+))}
+</div>
+<div style={{ padding: "12px 14px 20px", borderTop: `1px solid ${C.border}`, display: "flex", gap: 8, fle
+<input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === "Enter" && send
+<button onClick={send} style={{ background: C.accent, border: "none", color: "#fff", width: 42, height:
+</div>
+</div>
+);
+}
+return (
+<div style={{ flex: 1, overflowY: "auto", padding: 14 }}>
+<div style={{ color: C.text, fontWeight: 800, fontSize: 20, marginBottom: 14 }}>Messages</div>
+{MESSAGES.map(m => (
+<div key={m.id} onClick={() => setSel(m)} style={{ display: "flex", alignItems: "center", gap: 12, backgr
+<div style={{ position: "relative" }}>
+<Av user={m.user} size={44} />
+<div style={{ position: "absolute", bottom: 1, right: 1, width: 11, height: 11, background: C.green,
+</div>
+<div style={{ flex: 1, minWidth: 0 }}>
+<div style={{ color: C.text, fontWeight: 700, fontSize: 14 }}>@{m.user.handle}</div>
+<div style={{ color: C.muted, fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace:
+</div>
+<div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+<div style={{ color: C.muted, fontSize: 11 }}>{m.time}</div>
+{m.unread > 0 && <div style={{ background: C.accent, color: "#fff", fontSize: 10, fontWeight: 800, wi
+</div>
+</div>
+))}
+</div>
+);
+}
+// ■■ Notifications ■■
+function NotificationsTab() {
+const [items, setItems] = useState(NOTIFS);
+function markAll() { setItems(items.map(n => ({ ...n, read: true }))); }
+function markOne(id) { setItems(items.map(n => n.id === id ? { ...n, read: true } : n)); }
+return (
+<div style={{ flex: 1, overflowY: "auto", padding: 14 }}>
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+<div style={{ color: C.text, fontWeight: 800, fontSize: 20 }}>Notifications</div>
+<button onClick={markAll} style={{ background: "none", border: "none", color: C.accentDim, fontSize: 12,
+</div>
+{items.map(n => (
+<div key={n.id} onClick={() => markOne(n.id)} style={{ display: "flex", alignItems: "flex-start", gap: 12
+<div style={{ position: "relative" }}>
+<Av user={n.user} size={40} />
+<div style={{ position: "absolute", bottom: -2, right: -2, width: 20, height: 20, background: C.surfa
+</div>
+<div style={{ flex: 1 }}>
+<div style={{ color: C.text, fontSize: 13, lineHeight: 1.5 }}>
+<span style={{ fontWeight: 700 }}>@{n.user.handle}</span>{" "}{n.action}
+{n.sub && <span style={{ color: C.muted }}> · {n.sub}</span>}
+</div>
+<div style={{ color: C.muted, fontSize: 12, marginTop: 2 }}>{n.time}</div>
+</div>
+{!n.read && <div style={{ width: 8, height: 8, background: C.accentDim, borderRadius: "50%", marginTop:
+</div>
+))}
+</div>
+);
+}
+// ■■ Profile ■■
+function ProfileTab() {
+const [section, setSection] = useState("posts");
+return (
+<div style={{ flex: 1, overflowY: "auto" }}>
+<div style={{ background: "linear-gradient(170deg, #1C1430 0%, #0B0B11 55%)", padding: "28px 18px 20px", di
+<div style={{ position: "relative" }}>
+<Av user={ME} size={76} />
+<div style={{ position: "absolute", bottom: 2, right: 2, width: 18, height: 18, background: C.green, bo
+</div>
+<div style={{ color: C.text, fontWeight: 900, fontSize: 20 }}>@you</div>
+<div style={{ color: C.muted, fontSize: 13, textAlign: "center" }}>Living out loud, one post at a time ■<
+<div style={{ display: "flex", gap: 32, marginTop: 4 }}>
+{[["Posts", 24], ["Followers", 381], ["Following", 142]].map(([l, v]) => (
+<div key={l} style={{ textAlign: "center" }}>
+<div style={{ color: C.text, fontWeight: 900, fontSize: 20 }}>{v}</div>
+<div style={{ color: C.muted, fontSize: 12 }}>{l}</div>
+</div>
+))}
+</div>
+<div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+<button style={{ background: C.accent, border: "none", color: "#fff", borderRadius: 20, padding: "9px 2
+<button style={{ background: "transparent", border: `1px solid ${C.border}`, color: C.textSub, borderRa
+</div>
+</div>
+<div style={{ display: "flex", borderBottom: `1px solid ${C.border}`, padding: "0 14px" }}>
+{["posts", "saved"].map(s => (
+<button key={s} onClick={() => setSection(s)} style={{ flex: 1, padding: "12px 8px", background: "none"
+))}
+</div>
+<div style={{ padding: 14 }}>
+{INITIAL_POSTS.slice(0, 2).map(p => (
+<div key={p.id} style={{ background: C.card, borderRadius: 14, padding: 14, marginBottom: 8, border: `1
+<div style={{ color: C.accentDim, fontWeight: 700, fontSize: 14, marginBottom: 4 }}>{p.topic}</div>
+<div style={{ color: C.textSub, fontSize: 13, marginBottom: 8 }}>{p.body}</div>
+<div style={{ color: C.muted, fontSize: 12 }}>♥ {p.likes} · ■ {p.comments.length} · ■ {p.views}</div
+</div>
+))}
+</div>
+</div>
+);
+}
+// ■■ App Shell ■■
+export default function App() {
+const [tab, setTab] = useState("feed");
+const [posts, setPosts] = useState(INITIAL_POSTS);
+const [compose, setCompose] = useState(false);
+const [toast, setToast] = useState(null);
+function showToast(msg) {
+setToast(msg);
+setTimeout(() => setToast(null), 2500);
+}
+function handlePost({ topic, body, callsEnabled, club }) {
+const p = { id: Date.now(), user: ME, time: "Just now", topic, body, likes: 0, liked: false, saved: false, ca
+setPosts(prev => [p, ...prev]);
+showToast("Posted to the live feed ✓");
+}
+const TABS = [
+{ id: "feed", icon: "■", label: "Feed" },
+{ id: "explore", icon: "■", label: "Explore" },
+{ id: "clubs", icon: "■", label: "Clubs" },
+{ id: "messages", icon: "■", label: "Messages" },
+{ id: "notifications", icon: "■", label: "Alerts" },
+{ id: "profile", icon: "■", label: "Profile" },
+];
+const BADGES = { messages: 3, notifications: 3 };
+return (
+<div style={{ background: C.bg, height: "100vh", maxWidth: 480, margin: "0 auto", display: "flex", flexDirect
+{toast && (
+{toast}
+</div>
+<div style={{ position: "absolute", top: 64, left: "50%", transform: "translateX(-50%)", background: "#1C
+)}
+{compose && <ComposeModal onClose={() => setCompose(false)} onPost={handlePost} />}
+{/* Header */}
+<div style={{ padding: "14px 16px 10px", background: C.bg, borderBottom: `1px solid ${C.border}`, display:
+<div style={{ color: C.accentDim, fontWeight: 900, fontSize: 22, letterSpacing: -1 }}>
+Sorted!
+</div>
+<div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+<div style={{ display: "flex", alignItems: "center", gap: 5, background: "#0D2E20", border: "1px solid
+<div style={{ width: 6, height: 6, background: C.green, borderRadius: "50%" }} />
+<span style={{ color: C.green, fontSize: 11, fontWeight: 700 }}>Live</span>
+</div>
+<button onClick={() => setCompose(true)} style={{ background: C.accent, border: "none", color: "#fff",
+</div>
+</div>
+{/* Content */}
+<div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", paddingBottom: 64 }}>
+{tab === "feed" && <FeedTab posts={posts} setPosts={setPosts} showToast={showToast} />}
+{tab === "explore" && <ExploreTab showToast={showToast} />}
+{tab === "clubs" && <ClubsTab showToast={showToast} />}
+{tab === "messages" && <MessagesTab />}
+{tab === "notifications" && <NotificationsTab />}
+{tab === "profile" && <ProfileTab />}
+</div>
+{/* Bottom Nav */}
+<div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: C.tab, borderTop: `1px solid
+{TABS.map(t => (
+<button key={t.id} onClick={() => setTab(t.id)} style={{ flex: 1, padding: "10px 2px 14px", background:
+<div style={{ position: "relative" }}>
+<span style={{ fontSize: 17, filter: tab === t.id ? "none" : "grayscale(0.6) opacity(0.55)" }}>{t.i
+{BADGES[t.id] > 0 && tab !== t.id && (
+<div style={{ position: "absolute", top: -4, right: -6, background: C.accent, color: "#fff", font
+)}
+</div>
+</button>
+<span style={{ fontSize: 9, fontWeight: 700, color: tab === t.id ? C.accentDim : C.muted }}>{t.label}
+{tab === t.id && <div style={{ position: "absolute", bottom: 0, width: 24, height: 2.5, background: C
+))}
+</div>
+</div>
+);
+}
