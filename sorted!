@@ -1,4 +1,3 @@
-Sorted! TSX Source Code
 import { useState } from "react";
 const C = {
 bg: "#0B0B11",
